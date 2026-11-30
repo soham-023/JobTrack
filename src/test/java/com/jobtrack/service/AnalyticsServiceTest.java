@@ -35,6 +35,7 @@ class AnalyticsServiceTest {
 
     @Mock
     private JobApplicationRepository jobApplicationRepository;
+    
 
     @Mock
     private InterviewRepository interviewRepository;
@@ -60,11 +61,13 @@ class AnalyticsServiceTest {
         List<Object[]> statusCounts = new ArrayList<>();
         statusCounts.add(new Object[]{ApplicationStatus.APPLIED, 1L});
         statusCounts.add(new Object[]{ApplicationStatus.INTERVIEWING, 1L});
+        
         statusCounts.add(new Object[]{ApplicationStatus.OFFER, 1L});
         statusCounts.add(new Object[]{ApplicationStatus.REJECTED, 1L});
 
         when(jobApplicationRepository.countByStatusForUser(10L)).thenReturn(statusCounts);
         when(interviewRepository.countByJobApplicationUserId(10L)).thenReturn(2L);
+        
         when(interviewRepository.countByJobApplicationUserIdAndScheduledAtAfterAndStatus(eq(10L), any(), any())).thenReturn(1L);
         when(interviewRepository.findByJobApplicationUserIdAndScheduledAtAfterOrderByScheduledAtAsc(eq(10L), any())).thenReturn(List.of());
         
