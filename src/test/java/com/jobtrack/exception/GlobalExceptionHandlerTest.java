@@ -55,6 +55,7 @@ class GlobalExceptionHandlerTest {
         ResponseEntity<ErrorResponse> response = handler.handleTypeMismatch(ex, request());
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        
         assertThat(response.getBody().getMessage()).contains("page").contains("abc").contains("Integer");
     }
 
@@ -72,7 +73,9 @@ class GlobalExceptionHandlerTest {
     @Test
     void oversizedUploadIsPayloadTooLarge() {
         ResponseEntity<ErrorResponse> response = handler.handleMaxUploadSize(
+            
                 new MaxUploadSizeExceededException(15L * 1024 * 1024), request());
+        
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE);
         assertThat(response.getBody().getStatus()).isEqualTo(413);
