@@ -70,10 +70,13 @@ class AnalyticsServiceTest {
         
 
         DashboardStatsResponse stats = analyticsService.getDashboardStats(testUser);
+        
 
         assertThat(stats.getTotalApplications()).isEqualTo(4L);
         assertThat(stats.getActiveApplications()).isEqualTo(3L); // APPLIED + INTERVIEWING + OFFER
+        
         assertThat(stats.getTotalInterviews()).isEqualTo(2L);
+        
         assertThat(stats.getUpcomingInterviewsCount()).isEqualTo(1L);
         // Response rate: (INTERVIEWING + OFFER) / 4 = 2 / 4 = 50.0%
         assertThat(stats.getResponseRatePercentage()).isEqualTo(50.0);
