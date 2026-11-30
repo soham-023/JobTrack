@@ -186,6 +186,7 @@ class JobTrackIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(interviewReq)))
                 .andExpect(status().isCreated())
+            
                 .andExpect(jsonPath("$.roundName").value("Round 1 - Technical Coding"))
                 .andExpect(jsonPath("$.interviewType").value("TECHNICAL"));
 
@@ -193,6 +194,7 @@ class JobTrackIntegrationTest {
         mockMvc.perform(get("/api/v1/applications/" + applicationId)
                         .header("Authorization", token))
                 .andExpect(status().isOk())
+            
                 .andExpect(jsonPath("$.status").value("INTERVIEWING"))
                 .andExpect(jsonPath("$.interviews.length()").value(1));
 
@@ -202,6 +204,7 @@ class JobTrackIntegrationTest {
                         
                         .header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
+                        
                         .content(objectMapper.writeValueAsString(noteReq)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.title").value("Prep Notes"));
@@ -211,6 +214,7 @@ class JobTrackIntegrationTest {
                         .header("Authorization", token)
                         .param("search", "Acme")
                         .param("status", "INTERVIEWING"))
+            
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.content[0].companyName").value("Acme Corp"));
