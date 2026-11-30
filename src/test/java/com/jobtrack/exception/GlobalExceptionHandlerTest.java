@@ -11,6 +11,7 @@ import org.springframework.mock.http.MockHttpInputMessage;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -35,6 +36,7 @@ class GlobalExceptionHandlerTest {
     @Test
     void malformedBodyIsBadRequest() {
         HttpMessageNotReadableException ex = new HttpMessageNotReadableException(
+            
                 "JSON parse error", new MockHttpInputMessage(new byte[0]));
         ResponseEntity<ErrorResponse> response = handler.handleMessageNotReadable(ex, request());
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
@@ -45,6 +47,7 @@ class GlobalExceptionHandlerTest {
     void typeMismatchNamesParameterAndValue() throws Exception {
         MethodParameter parameter = new MethodParameter(
                 GlobalExceptionHandlerTest.class.getDeclaredMethod("sample", int.class), 0);
+        
         
         MethodArgumentTypeMismatchException ex = new MethodArgumentTypeMismatchException(
                 "abc", Integer.class, "page", parameter, new NumberFormatException());
