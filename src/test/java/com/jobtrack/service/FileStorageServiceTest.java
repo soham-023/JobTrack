@@ -4,6 +4,7 @@ import com.jobtrack.exception.BadRequestException;
 import com.jobtrack.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.io.Resource;
 import org.springframework.mock.web.MockMultipartFile;
@@ -28,6 +29,7 @@ class FileStorageServiceTest {
     void setUp() {
         uploadDir = tempDir.resolve("uploads");
         service = new FileStorageService();
+        
         ReflectionTestUtils.setField(service, "uploadDir", uploadDir.toString());
         service.init();
     }
@@ -37,6 +39,7 @@ class FileStorageServiceTest {
         Files.writeString(tempDir.resolve("secret.txt"), "top secret");
 
         assertThatThrownBy(() -> service.loadFileAsResource("../secret.txt"))
+            
                 .isInstanceOf(BadRequestException.class);
     }
 
