@@ -1,6 +1,7 @@
 package com.jobtrack.entity;
 
 import com.jobtrack.entity.enums.DocumentType;
+
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -15,6 +16,7 @@ public class DocumentAttachment {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "job_application_id", nullable = false)
+    
     private JobApplication jobApplication;
 
     @Column(nullable = false, length = 255)
@@ -32,6 +34,7 @@ public class DocumentAttachment {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private DocumentType documentType = DocumentType.RESUME;
+    
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime uploadedAt;
@@ -40,13 +43,16 @@ public class DocumentAttachment {
     }
 
     public DocumentAttachment(JobApplication jobApplication,
+                              
                               String originalFileName,
+                              
                               String storedFileName,
                               String contentType,
                               Long fileSize,
                               DocumentType documentType) {
         this.jobApplication = jobApplication;
         this.originalFileName = originalFileName;
+        
         this.storedFileName = storedFileName;
         this.contentType = contentType;
         this.fileSize = fileSize;
