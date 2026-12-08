@@ -30,6 +30,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -53,6 +54,7 @@ class InterviewServiceTest {
     @BeforeEach
     void setUp() {
         user = new User("candidate@example.com", "pass", "Candidate", Role.ROLE_USER);
+        
         user.setId(3L);
         application = new JobApplication();
         application.setId(11L);
@@ -64,6 +66,7 @@ class InterviewServiceTest {
     private static CreateInterviewRequest request(String roundName) {
         CreateInterviewRequest request = new CreateInterviewRequest();
         request.setRoundName(roundName);
+        
         request.setScheduledAt(LocalDateTime.now().plusDays(2));
         return request;
     }
