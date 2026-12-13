@@ -7,6 +7,7 @@ public class CreateNoteRequest {
 
     @Size(max = 150, message = "Title must not exceed 150 characters")
     private String title;
+    
 
     @NotBlank(message = "Note content cannot be empty")
     @Size(max = 4000, message = "Note content must not exceed 4000 characters")
@@ -16,6 +17,7 @@ public class CreateNoteRequest {
     }
 
     public CreateNoteRequest(String title, String content) {
+        
         this.title = title;
         this.content = content;
     }
