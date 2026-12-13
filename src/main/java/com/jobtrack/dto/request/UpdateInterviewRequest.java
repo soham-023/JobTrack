@@ -22,12 +22,15 @@ public class UpdateInterviewRequest {
     private LocalDateTime scheduledAt;
 
     @Size(max = 100, message = "Interviewer name must not exceed 100 characters")
+    
     private String interviewerName;
 
     @Size(max = 120, message = "Interviewer email must not exceed 120 characters")
+    
     private String interviewerEmail;
 
     @Size(max = 500, message = "Location/meeting link must not exceed 500 characters")
+    
     private String locationOrLink;
 
     private InterviewStatus status;
