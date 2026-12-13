@@ -3,6 +3,7 @@ package com.jobtrack.dto.request;
 import com.jobtrack.entity.enums.InterviewStatus;
 import com.jobtrack.entity.enums.InterviewType;
 import jakarta.validation.constraints.NotBlank;
+
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -17,6 +18,7 @@ public class UpdateInterviewRequest {
     private InterviewType interviewType;
 
     @NotNull(message = "Scheduled time is required")
+    
     private LocalDateTime scheduledAt;
 
     @Size(max = 100, message = "Interviewer name must not exceed 100 characters")
