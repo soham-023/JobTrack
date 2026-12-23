@@ -3,6 +3,7 @@ package com.jobtrack.config;
 import com.jobtrack.entity.Interview;
 import com.jobtrack.entity.JobApplication;
 import com.jobtrack.entity.Note;
+
 import com.jobtrack.entity.User;
 import com.jobtrack.entity.enums.ApplicationStatus;
 import com.jobtrack.entity.enums.EmploymentType;
@@ -14,9 +15,11 @@ import com.jobtrack.repository.InterviewRepository;
 import com.jobtrack.repository.JobApplicationRepository;
 import com.jobtrack.repository.UserRepository;
 import org.slf4j.Logger;
+
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -33,6 +36,7 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final JobApplicationRepository jobApplicationRepository;
     private final InterviewRepository interviewRepository;
+    
     private final PasswordEncoder passwordEncoder;
     private final com.jobtrack.service.InterviewReminderService interviewReminderService;
 
