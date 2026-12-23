@@ -109,6 +109,7 @@ public class DataInitializer implements CommandLineRunner {
         app2.setEmploymentType(EmploymentType.FULL_TIME);
         app2.setMinSalary(BigDecimal.valueOf(210000));
         app2.setMaxSalary(BigDecimal.valueOf(250000));
+        
         app2.setSalaryCurrency("USD");
         app2.setStatus(ApplicationStatus.OFFER);
         app2.setAppliedDate(LocalDate.now().minusDays(30));
@@ -122,9 +123,11 @@ public class DataInitializer implements CommandLineRunner {
         app3.setJobTitle("Infrastructure Software Engineer");
         app3.setJobUrl("https://stripe.com/jobs/infra");
         app3.setLocation("San Francisco, CA");
+        
         app3.setEmploymentType(EmploymentType.FULL_TIME);
         app3.setMinSalary(BigDecimal.valueOf(175000));
         app3.setMaxSalary(BigDecimal.valueOf(215000));
+        
         app3.setSalaryCurrency("USD");
         app3.setStatus(ApplicationStatus.APPLIED);
         app3.setAppliedDate(LocalDate.now().minusDays(3));
@@ -136,6 +139,7 @@ public class DataInitializer implements CommandLineRunner {
         app4.setUser(demoUser);
         app4.setCompanyName("Amazon");
         app4.setJobTitle("Software Development Engineer II");
+        
         app4.setJobUrl("https://amazon.jobs/en/jobs/998877");
         app4.setLocation("Seattle, WA");
         app4.setEmploymentType(EmploymentType.FULL_TIME);
@@ -149,6 +153,7 @@ public class DataInitializer implements CommandLineRunner {
         Interview interview2 = new Interview();
         interview2.setJobApplication(app4);
         interview2.setRoundName("Technical Phone Screen");
+        
         interview2.setInterviewType(InterviewType.TECHNICAL);
         interview2.setScheduledAt(LocalDateTime.now().plusDays(4).withHour(11).withMinute(30));
         interview2.setInterviewerName("Alex Mercer");
