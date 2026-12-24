@@ -147,7 +147,18 @@ public class JobApplicationService {
 
     @Transactional(readOnly = true)
     public byte[] exportApplicationsCsv(User user, ApplicationStatus status) {
-        java.util.List<JobApplication> applications = jobApplicationRepository.findAllForExport(user.getId(), status);
+        return exportApplicationsCsv(user, status, null);
+    }
+
+    /**
+     * Exports the user's applications as CSV, optionally narrowed by status and by a keyword
+     * matched (case-insensitively) against company name, job title and location — the same
+     * filters the list endpoint offers, so "export what I'm looking at" works.
+     */
+    @Transactional(readOnly = true)
+    public byte[] exportApplicationsCsv(User user, ApplicationStatus status, String search) {
+        java.util.List<JobApplication> applications =
+                jobApplicationRepository.findAllForExport(user.getId(), status, blankToNull(search));
         return csvExportService.generateApplicationsCsv(applications);
     }
 

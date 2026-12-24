@@ -464,6 +464,16 @@ class JobTrackIntegrationTest {
         String filteredCsv = new String(filteredResult.getResponse().getContentAsByteArray(), java.nio.charset.StandardCharsets.UTF_8);
         assertThat(filteredCsv).contains("Apple");
         assertThat(filteredCsv).doesNotContain("Tesla");
+
+        // 4. Export Filtered by search keyword (case-insensitive, matches job title)
+        MvcResult searchResult = mockMvc.perform(get("/api/v1/applications/export?search=autopilot")
+                        .header("Authorization", token))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String searchCsv = new String(searchResult.getResponse().getContentAsByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(searchCsv).contains("Tesla");
+        assertThat(searchCsv).doesNotContain("Apple");
     }
 
     @Test

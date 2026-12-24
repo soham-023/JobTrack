@@ -159,4 +159,16 @@ class JobApplicationServiceTest {
         assertThat(JobApplicationService.normalizeCurrency("  ")).isNull();
         assertThat(JobApplicationService.normalizeCurrency(null)).isNull();
     }
+
+    @Test
+    @DisplayName("CSV export passes status and trimmed search keyword to the repository; blank search means no filter")
+    void exportApplicationsCsvPassesFilters() {
+        when(csvExportService.generateApplicationsCsv(any())).thenReturn(new byte[0]);
+
+        jobApplicationService.exportApplicationsCsv(user, ApplicationStatus.APPLIED, "  acme ");
+        jobApplicationService.exportApplicationsCsv(user, null, "   ");
+
+        verify(jobApplicationRepository).findAllForExport(1L, ApplicationStatus.APPLIED, "acme");
+        verify(jobApplicationRepository).findAllForExport(1L, null, null);
+    }
 }
