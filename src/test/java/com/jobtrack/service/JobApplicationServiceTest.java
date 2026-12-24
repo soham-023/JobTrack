@@ -132,4 +132,43 @@ class JobApplicationServiceTest {
         assertThat(application.getNotes().get(0).getTitle())
                 .isEqualTo("Status changed from APPLIED to INTERVIEWING");
     }
+
+    @Test
+    @DisplayName("Creating an application upper-cases the currency and stores a blank location as null")
+    void createApplicationNormalisesCurrencyAndLocation() {
+        CreateJobApplicationRequest request = new CreateJobApplicationRequest();
+        request.setCompanyName("Acme");
+        request.setJobTitle("Engineer");
+        request.setSalaryCurrency("inr");
+        request.setLocation("   ");
+        when(jobApplicationRepository.save(any(JobApplication.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        jobApplicationService.createApplication(user, request);
+
+        ArgumentCaptor<JobApplication> captor = ArgumentCaptor.forClass(JobApplication.class);
+        verify(jobApplicationRepository).save(captor.capture());
+        assertThat(captor.getValue().getSalaryCurrency()).isEqualTo("INR");
+        assertThat(captor.getValue().getLocation()).isNull();
+    }
+
+    @Test
+    @DisplayName("Currency normalisation trims, upper-cases and treats blank as not supplied")
+    void normalizeCurrencyHandlesEdgeCases() {
+        assertThat(JobApplicationService.normalizeCurrency(" eur ")).isEqualTo("EUR");
+        assertThat(JobApplicationService.normalizeCurrency("USD")).isEqualTo("USD");
+        assertThat(JobApplicationService.normalizeCurrency("  ")).isNull();
+        assertThat(JobApplicationService.normalizeCurrency(null)).isNull();
+    }
+
+    @Test
+    @DisplayName("CSV export passes status and trimmed search keyword to the repository; blank search means no filter")
+    void exportApplicationsCsvPassesFilters() {
+        when(csvExportService.generateApplicationsCsv(any())).thenReturn(new byte[0]);
+
+        jobApplicationService.exportApplicationsCsv(user, ApplicationStatus.APPLIED, "  acme ");
+        jobApplicationService.exportApplicationsCsv(user, null, "   ");
+
+        verify(jobApplicationRepository).findAllForExport(1L, ApplicationStatus.APPLIED, "acme");
+        verify(jobApplicationRepository).findAllForExport(1L, null, null);
+    }
 }

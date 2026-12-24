@@ -81,14 +81,14 @@ public class JobApplicationController {
 
     @GetMapping(value = "/export", produces = "text/csv; charset=UTF-8")
     
-    @Operation(summary = "Export applications as RFC 4180 CSV", description = "Generates a downloadable CSV spreadsheet with UTF-8 BOM, optionally filtered by status.")
+    @Operation(summary = "Export applications as RFC 4180 CSV", description = "Generates a downloadable CSV spreadsheet with UTF-8 BOM, optionally filtered by status and a search keyword (company, title or location).")
     public ResponseEntity<byte[]> exportApplications(
-        
-            @RequestParam(required = false) ApplicationStatus status
-        
+            @RequestParam(required = false) ApplicationStatus status,
+            @Parameter(description = "Keyword matched against company name, job title and location")
+            @RequestParam(required = false) String search
     ) {
         User currentUser = authService.getCurrentAuthenticatedUser();
-        byte[] csvData = jobApplicationService.exportApplicationsCsv(currentUser, status);
+        byte[] csvData = jobApplicationService.exportApplicationsCsv(currentUser, status, search);
         
         String filename = "job_applications_" + LocalDate.now() + ".csv";
         

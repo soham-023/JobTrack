@@ -37,6 +37,7 @@ JobTrack allows job seekers to track their applications through every stage of t
 - 📥 **CSV Export**:
   - Download application history as an RFC 4180-compliant `.csv` file with UTF-8 BOM support.
   - Filters by application status and search keyword, or exports complete application records with one click.
+  - Cells that look like spreadsheet formulas are prefixed with `'` to prevent CSV/formula injection.
 - 📖 **Interactive Swagger UI & OpenAPI 3**:
   - Full interactive REST API documentation explorer available at `/swagger-ui.html`.
   - Global JWT Bearer authorization support for one-click in-browser endpoint testing.
@@ -159,7 +160,7 @@ Request bodies are validated before reaching the service layer. Invalid input re
 | `jobUrl` | Optional `http://` or `https://` link, max 500 characters; a blank value is stored as no URL |
 | `location` | Max 150 characters |
 | `minSalary`, `maxSalary` | Must not be negative; `minSalary` must not exceed `maxSalary` |
-| `salaryCurrency` | 3-letter ISO 4217 code (e.g. `USD`, `INR`, `EUR`); defaults to `USD` |
+| `salaryCurrency` | 3-letter ISO 4217 code (e.g. `USD`, `INR`, `EUR`), case-insensitive and stored upper-case; defaults to `USD` |
 | `appliedDate` | Must not be in the future; defaults to today |
 | `email` (register) | Required, valid email address |
 | `password` (register) | 6–100 characters |

@@ -20,9 +20,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Locale;
 
 @Service
 public class JobApplicationService {
+
+    /** Currency stored when the client does not send one. */
+    static final String DEFAULT_CURRENCY = "USD";
 
     private final JobApplicationRepository jobApplicationRepository;
     private final CsvExportService csvExportService;
@@ -41,11 +45,12 @@ public class JobApplicationService {
         application.setCompanyName(request.getCompanyName().trim());
         application.setJobTitle(request.getJobTitle().trim());
         application.setJobUrl(blankToNull(request.getJobUrl()));
-        application.setLocation(request.getLocation());
+        application.setLocation(blankToNull(request.getLocation()));
         application.setEmploymentType(request.getEmploymentType() != null ? request.getEmploymentType() : EmploymentType.FULL_TIME);
         application.setMinSalary(request.getMinSalary());
         application.setMaxSalary(request.getMaxSalary());
-        application.setSalaryCurrency(request.getSalaryCurrency() != null ? request.getSalaryCurrency() : "USD");
+        String currency = normalizeCurrency(request.getSalaryCurrency());
+        application.setSalaryCurrency(currency != null ? currency : DEFAULT_CURRENCY);
         application.setStatus(request.getStatus() != null ? request.getStatus() : ApplicationStatus.APPLIED);
         application.setAppliedDate(request.getAppliedDate() != null ? request.getAppliedDate() : LocalDate.now());
         application.setDeadline(request.getDeadline());
@@ -93,14 +98,15 @@ public class JobApplicationService {
         application.setCompanyName(request.getCompanyName().trim());
         application.setJobTitle(request.getJobTitle().trim());
         application.setJobUrl(blankToNull(request.getJobUrl()));
-        application.setLocation(request.getLocation());
+        application.setLocation(blankToNull(request.getLocation()));
         if (request.getEmploymentType() != null) {
             application.setEmploymentType(request.getEmploymentType());
         }
         application.setMinSalary(request.getMinSalary());
         application.setMaxSalary(request.getMaxSalary());
-        if (request.getSalaryCurrency() != null) {
-            application.setSalaryCurrency(request.getSalaryCurrency());
+        String currency = normalizeCurrency(request.getSalaryCurrency());
+        if (currency != null) {
+            application.setSalaryCurrency(currency);
         }
         if (request.getStatus() != null) {
             application.setStatus(request.getStatus());
@@ -141,7 +147,18 @@ public class JobApplicationService {
 
     @Transactional(readOnly = true)
     public byte[] exportApplicationsCsv(User user, ApplicationStatus status) {
-        java.util.List<JobApplication> applications = jobApplicationRepository.findAllForExport(user.getId(), status);
+        return exportApplicationsCsv(user, status, null);
+    }
+
+    /**
+     * Exports the user's applications as CSV, optionally narrowed by status and by a keyword
+     * matched (case-insensitively) against company name, job title and location — the same
+     * filters the list endpoint offers, so "export what I'm looking at" works.
+     */
+    @Transactional(readOnly = true)
+    public byte[] exportApplicationsCsv(User user, ApplicationStatus status, String search) {
+        java.util.List<JobApplication> applications =
+                jobApplicationRepository.findAllForExport(user.getId(), status, blankToNull(search));
         return csvExportService.generateApplicationsCsv(applications);
     }
 
@@ -172,5 +189,15 @@ public class JobApplicationService {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    /**
+     * Normalises an ISO 4217 currency code to upper case ("inr" becomes "INR"), so the same
+     * currency is never stored, exported or grouped under two spellings.
+     * Blank input is treated as "not supplied" and returns {@code null}.
+     */
+    static String normalizeCurrency(String currency) {
+        String trimmed = blankToNull(currency);
+        return trimmed == null ? null : trimmed.toUpperCase(Locale.ROOT);
     }
 }
