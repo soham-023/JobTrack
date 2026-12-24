@@ -18,6 +18,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+
 
 @Service
 public class AuthService {
@@ -39,13 +41,13 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        
-        if (userRepository.existsByEmail(request.getEmail().toLowerCase().trim())) {
-            throw new DuplicateResourceException("User with email '" + request.getEmail() + "' already exists");
+        String email = normalizeEmail(request.getEmail());
+        if (userRepository.existsByEmail(email)) {
+            throw new DuplicateResourceException("User with email '" + email + "' already exists");
         }
 
         User user = new User(
-                request.getEmail().toLowerCase().trim(),
+                email,
                 passwordEncoder.encode(request.getPassword()),
             
                 request.getFullName().trim(),
@@ -59,15 +61,12 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
+        String email = normalizeEmail(request.getEmail());
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                    
-                        request.getEmail().toLowerCase().trim(),
-                        request.getPassword()
-                )
+                new UsernamePasswordAuthenticationToken(email, request.getPassword())
         );
 
-        User user = userRepository.findByEmail(request.getEmail().toLowerCase().trim())
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
 
         String jwtToken = jwtService.generateToken(user);
@@ -89,5 +88,14 @@ public class AuthService {
         String email = authentication.getName();
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new UnauthorizedException("User not found: " + email));
+    }
+
+    /**
+     * Canonical form of an email address used for storage and lookups: trimmed and lower-cased
+     * with {@link Locale#ROOT}. Using the JVM default locale would break on e.g. a Turkish
+     * system, where "I".toLowerCase() is a dotless "ı" and users could not log in.
+     */
+    static String normalizeEmail(String email) {
+        return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 }
