@@ -58,13 +58,27 @@ public class CsvExportService {
         return outputStream.toByteArray();
     }
 
-    private String escapeCsv(String value) {
-        if (value == null) {
+    /**
+     * Escapes a value for an RFC 4180 CSV cell.
+     * <p>
+     * Values starting with a character that spreadsheet programs treat as the start of a
+     * formula ({@code = + - @}, tab or carriage return) are prefixed with a single quote so a
+     * company name such as {@code =HYPERLINK(...)} is shown as text instead of being executed
+     * when the export is opened in Excel or Google Sheets (CSV/formula injection).
+     */
+    static String escapeCsv(String value) {
+        if (value == null || value.isEmpty()) {
             return "";
         }
-        if (value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r")) {
-            return "\"" + value.replace("\"", "\"\"") + "\"";
+        String safe = startsWithFormulaTrigger(value) ? "'" + value : value;
+        if (safe.contains(",") || safe.contains("\"") || safe.contains("\n") || safe.contains("\r")) {
+            return "\"" + safe.replace("\"", "\"\"") + "\"";
         }
-        return value;
+        return safe;
+    }
+
+    private static boolean startsWithFormulaTrigger(String value) {
+        char first = value.charAt(0);
+        return first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r';
     }
 }
